@@ -1,0 +1,7 @@
+# Core dependencies for the localhost web dashboard and live Excel telemetry logger
+pyserial>=3.5
+openpyxl>=3.1
+
+# Optional dependencies for the terminal dashboard (python run.py terminal)
+# pygame>=2.5
+# opencv-python>=4.9

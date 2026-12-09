@@ -1,0 +1,236 @@
+<svg viewBox="0 0 976 364" width="976" height="364" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif">
+  <rect width="976" height="364" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="25" fill="#f0f6fc" font-size="13" font-weight="700" letter-spacing="0.2">Figure 1: Modular 4-Tier Avionics Stack &amp; Power Routing Architecture</text>
+  <line x1="18" y1="35" x2="958" y2="35" stroke="#21262d" stroke-width="1"/>
+  <g transform="translate(18, 38)">
+    
+
+      <!-- LEFT: SYSTEM INPUTS & PHYSICAL FOUNDATION (4 ALIGNED TIERS) -->
+      <!-- 1. 3D-Printed PLA Airframe (Tier 1 Mechanical Anchor) -->
+      <g transform="translate(12, 16)">
+        <rect width="146" height="54" rx="4" fill="#161b22" stroke="#64748b" stroke-width="1.3"/>
+        <text x="73" y="15" fill="#f1f5f9" font-size="8.6" font-weight="bold" text-anchor="middle">3D-Printed PLA Airframe</text>
+        <text x="73" y="27" fill="#cbd5e1" font-size="7.4" font-weight="bold" text-anchor="middle">Modular Mechanical Chassis</text>
+        <text x="73" y="39" fill="#94a3b8" font-size="6.8" text-anchor="middle">Vibration-Damped Standoffs</text>
+        <text x="73" y="49" fill="#2563eb" font-size="6.6" font-weight="bold" text-anchor="middle">Structural Stacking Foundation</text>
+      </g>
+
+      <!-- 2. USB Type-C Cable (Tier 2 Avionics & Charge Port) -->
+      <g transform="translate(12, 86)">
+        <rect width="146" height="54" rx="4" fill="#0a221a" stroke="#34d399" stroke-width="1.4"/>
+        <text x="73" y="15" fill="#34d399" font-size="8.6" font-weight="bold" text-anchor="middle">USB Type-C Cable</text>
+        <text x="73" y="27" fill="#6ee7b7" font-size="7.4" font-weight="bold" text-anchor="middle">Host PC / 5V USB Power</text>
+        <text x="73" y="39" fill="#94a3b8" font-size="6.7" text-anchor="middle">Plugs into ESP32-C3 Super Mini</text>
+        <text x="73" y="49" fill="#34d399" font-size="6.5" font-weight="bold" text-anchor="middle">Firmware Flash &amp; 1S Charge</text>
+      </g>
+
+      <!-- 3. 1S LiPo Battery Module (Tier 3 Energy Storage) -->
+      <g transform="translate(12, 156)">
+        <rect width="146" height="56" rx="4" fill="#261216" stroke="#f87171" stroke-width="1.4"/>
+        <text x="73" y="15" fill="#fca5a5" font-size="8.8" font-weight="bold" text-anchor="middle">1S LiPo Battery</text>
+        <text x="73" y="28" fill="#f87171" font-size="7.8" font-weight="bold" text-anchor="middle">3.7V – 4.2V • 800mAh (25C)</text>
+        <text x="73" y="40" fill="#94a3b8" font-size="6.8" text-anchor="middle">Permanent B+ / B− Leads</text>
+        <text x="73" y="50" fill="#34d399" font-size="6.6" font-weight="bold" text-anchor="middle">Charged via ESP32-C3 Port • 20A Burst</text>
+      </g>
+
+      <!-- 4. Common System Ground (Tier 4 Power Return) -->
+      <g transform="translate(12, 228)">
+        <rect width="146" height="56" rx="4" fill="#161b22" stroke="#64748b" stroke-width="1.3"/>
+        <text x="73" y="16" fill="#f1f5f9" font-size="8.6" font-weight="bold" text-anchor="middle">Common System Ground</text>
+        <text x="73" y="29" fill="#e2e8f0" font-size="7.4" font-weight="bold" text-anchor="middle">0V Low-Impedance Return</text>
+        <text x="73" y="41" fill="#94a3b8" font-size="6.8" text-anchor="middle">Star Ground Architecture</text>
+        <text x="73" y="50" fill="#f1f5f9" font-size="6.6" font-weight="bold" text-anchor="middle">Ties Battery, MCU &amp; FETs</text>
+      </g>
+
+      <!-- STACK TIER 1: SENSOR DAUGHTERBOARD (TOP) -->
+      <g transform="translate(180, 16)">
+        <rect width="570" height="54" rx="4" fill="#0a221a" stroke="#10b981" stroke-width="1.4"/>
+        <rect x="0" y="0" width="130" height="18" rx="4" fill="#059669"/>
+        <text x="65" y="12" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">TIER 1: SENSOR BOARD</text>
+        <text x="560" y="13" fill="#34d399" font-size="6.8" font-weight="bold" text-anchor="end">Mechanical Top Layer • Low Vibration</text>
+
+        <!-- MPU-6050 -->
+        <rect x="12" y="22" width="265" height="26" rx="3" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/>
+        <text x="20" y="35" fill="#6ee7b7" font-size="8" font-weight="bold">InvenSense MPU-6050 6-Axis IMU</text>
+        <text x="20" y="44" fill="#94a3b8" font-size="6.8">200 Hz Rate • 3-Axis Gyro + 3-Axis Accel • 0x68 Address</text>
+
+        <!-- VL53L0X -->
+        <rect x="290" y="22" width="268" height="26" rx="3" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/>
+        <text x="298" y="35" fill="#6ee7b7" font-size="8" font-weight="bold">ST VL53L0X Laser ToF Rangefinder</text>
+        <text x="298" y="44" fill="#94a3b8" font-size="6.8">33 Hz Ground Altitude • 2.0 m Range • Automated Soft Landing</text>
+      </g>
+
+      <!-- STACK TIER 2: FLIGHT CONTROLLER CORE (UPPER-MID) -->
+      <g transform="translate(180, 84)">
+        <rect width="570" height="58" rx="4" fill="#161b22" stroke="#38bdf8" stroke-width="1.4"/>
+        <rect x="0" y="0" width="165" height="18" rx="4" fill="#1d4ed8"/>
+        <text x="82" y="12" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">TIER 2: FLIGHT CONTROLLER CORE</text>
+        <text x="560" y="13" fill="#60a5fa" font-size="6.8" font-weight="bold" text-anchor="end">ESP32-C3 Super Mini • 32-Bit RISC-V @ 160 MHz</text>
+
+        <!-- Native Type-C Port block -->
+        <rect x="12" y="22" width="135" height="30" rx="3" fill="#0f172a" stroke="#34d399" stroke-width="1.3"/>
+        <text x="79" y="34" fill="#34d399" font-size="7.6" font-weight="bold" text-anchor="middle">ESP32-C3 Onboard Port</text>
+        <text x="79" y="45" fill="#6ee7b7" font-size="6.7" text-anchor="middle">Flashes • Charges Full System</text>
+
+        <!-- 250Hz Loop -->
+        <rect x="154" y="22" width="138" height="30" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+        <text x="160" y="34" fill="#93c5fd" font-size="7.6" font-weight="bold">250 Hz Flight Cycle</text>
+        <text x="160" y="46" fill="#94a3b8" font-size="6.8">Cooperative Loop • Zero Jitter</text>
+
+        <!-- Crypto Engine -->
+        <rect x="298" y="22" width="138" height="30" rx="3" fill="#0f172a" stroke="#eab308" stroke-width="1.1"/>
+        <text x="304" y="34" fill="#fde047" font-size="7.6" font-weight="bold">Hardware SHA-256</text>
+        <text x="304" y="46" fill="#94a3b8" font-size="6.8">&lt;15 μs Verify • ESP-NOW Zero-Trust</text>
+
+        <!-- LEDC PWM -->
+        <rect x="442" y="22" width="116" height="30" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+        <text x="448" y="34" fill="#38bdf8" font-size="7.6" font-weight="bold">LEDC PWM Timers</text>
+        <text x="448" y="46" fill="#94a3b8" font-size="6.8">4 Channels @ 500 Hz</text>
+      </g>
+
+      <!-- STACK TIER 3: POWER ROUTING & CHARGING (LOWER-MID) -->
+      <g transform="translate(180, 156)">
+        <rect width="570" height="58" rx="4" fill="#161b22" stroke="#f59e0b" stroke-width="1.4"/>
+        <rect x="0" y="0" width="175" height="18" rx="4" fill="#b45309"/>
+        <text x="87" y="12" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">TIER 3: POWER ROUTING &amp; CHARGING</text>
+        <text x="560" y="13" fill="#fbbf24" font-size="6.8" font-weight="bold" text-anchor="end">Hardware Isolation • Single-Port CC/CV Logic</text>
+
+        <!-- SPDT Slide Switch -->
+        <rect x="14" y="22" width="124" height="30" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="76" y="34" fill="#f1f5f9" font-size="7.4" font-weight="bold" text-anchor="middle">2-Pos SPDT Switch</text>
+        <text x="76" y="45" fill="#94a3b8" font-size="6.6" text-anchor="middle">Pos 1: Flight • Pos 2: Charge</text>
+
+        <!-- 1N5819 Schottky Diode -->
+        <rect x="152" y="22" width="124" height="30" rx="3" fill="#26180d" stroke="#fb923c" stroke-width="1.1"/>
+        <text x="214" y="34" fill="#fb923c" font-size="7.4" font-weight="bold" text-anchor="middle">1N5819 Schottky Diode</text>
+        <text x="214" y="45" fill="#fdba74" font-size="6.6" text-anchor="middle">Blocks USB 5V Back-Feed</text>
+
+        <!-- TP4056 Charger -->
+        <rect x="290" y="22" width="124" height="30" rx="3" fill="#0f172a" stroke="#34d399" stroke-width="1.1"/>
+        <text x="352" y="34" fill="#34d399" font-size="7.4" font-weight="bold" text-anchor="middle">TP4056 1S Charger</text>
+        <text x="352" y="45" fill="#94a3b8" font-size="6.6" text-anchor="middle">1A CC/CV • Hardwired B+/B−</text>
+
+        <!-- 470uF Bulk Decoupling -->
+        <rect x="428" y="22" width="126" height="30" rx="3" fill="#0e1e36" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="491" y="34" fill="#60a5fa" font-size="7.4" font-weight="bold" text-anchor="middle">470 μF 16V Bulk Cap</text>
+        <text x="491" y="45" fill="#93c5fd" font-size="6.6" text-anchor="middle">Low-ESR Buffer (3.3V/GND)</text>
+      </g>
+
+      <!-- STACK TIER 4: PROPULSION DRIVE (BOTTOM) -->
+      <g transform="translate(180, 228)">
+        <rect width="570" height="56" rx="4" fill="#161b22" stroke="#94a3b8" stroke-width="1.4"/>
+        <rect x="0" y="0" width="175" height="18" rx="4" fill="#334155"/>
+        <text x="87" y="12" fill="#0f172a" font-size="7.5" font-weight="bold" text-anchor="middle">TIER 4: PROPULSION &amp; MOSFET DRIVE</text>
+        <text x="560" y="13" fill="#94a3b8" font-size="6.8" font-weight="bold" text-anchor="end">Mechanical Bottom Layer • High Current Thermal Plane</text>
+
+        <!-- 4x Low-Side Drivers -->
+        <rect x="12" y="22" width="128" height="28" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+        <text x="76" y="34" fill="#f1f5f9" font-size="7.4" font-weight="bold" text-anchor="middle">CH 1: Front-Right (CCW)</text>
+        <text x="76" y="45" fill="#94a3b8" font-size="6.7" text-anchor="middle">SI2302 N-FET + 1N4148</text>
+
+        <rect x="148" y="22" width="128" height="28" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+        <text x="212" y="34" fill="#f1f5f9" font-size="7.4" font-weight="bold" text-anchor="middle">CH 2: Rear-Right (CW)</text>
+        <text x="212" y="45" fill="#94a3b8" font-size="6.7" text-anchor="middle">SI2302 N-FET + 1N4148</text>
+
+        <rect x="284" y="22" width="128" height="28" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+        <text x="348" y="34" fill="#f1f5f9" font-size="7.4" font-weight="bold" text-anchor="middle">CH 3: Rear-Left (CCW)</text>
+        <text x="348" y="45" fill="#94a3b8" font-size="6.7" text-anchor="middle">SI2302 N-FET + 1N4148</text>
+
+        <rect x="420" y="22" width="138" height="28" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+        <text x="489" y="34" fill="#f1f5f9" font-size="7.4" font-weight="bold" text-anchor="middle">CH 4: Front-Left (CW)</text>
+        <text x="489" y="45" fill="#94a3b8" font-size="6.7" text-anchor="middle">SI2302 N-FET + 1N4148</text>
+      </g>
+
+      <!-- VERTICAL INTERCONNECT STANDOFFS (Between Layers) -->
+      <!-- Left Standoffs -->
+      <line x1="192" y1="70" x2="192" y2="84" stroke="#475569" stroke-width="4"/>
+      <circle cx="192" cy="77" r="2.5" fill="#94a3b8"/>
+      <line x1="192" y1="142" x2="192" y2="156" stroke="#475569" stroke-width="4"/>
+      <circle cx="192" cy="149" r="2.5" fill="#94a3b8"/>
+      <line x1="192" y1="214" x2="192" y2="228" stroke="#475569" stroke-width="4"/>
+      <circle cx="192" cy="221" r="2.5" fill="#94a3b8"/>
+
+      <!-- Right Standoffs -->
+      <line x1="738" y1="70" x2="738" y2="84" stroke="#475569" stroke-width="4"/>
+      <circle cx="738" cy="77" r="2.5" fill="#94a3b8"/>
+      <line x1="738" y1="142" x2="738" y2="156" stroke="#475569" stroke-width="4"/>
+      <circle cx="738" cy="149" r="2.5" fill="#94a3b8"/>
+      <line x1="738" y1="214" x2="738" y2="228" stroke="#475569" stroke-width="4"/>
+      <circle cx="738" cy="221" r="2.5" fill="#94a3b8"/>
+
+      <!-- BUS ROUTING PATHS -->
+      <!-- Mechanical Standoff Coupling: Airframe to Tier 1 -->
+      <path d="M 158 43 L 180 43" stroke="#475569" stroke-width="2" stroke-dasharray="3,2"/>
+      <polygon points="180,40 186,43 180,46" fill="#94a3b8"/>
+      <rect x="156" y="37" width="22" height="11" rx="2" fill="#161b22" stroke="#475569" stroke-width="0.8"/>
+      <text x="167" y="45" fill="#94a3b8" font-size="5.8" font-weight="bold" text-anchor="middle">M2</text>
+
+      <!-- USB Type-C Cable into ESP32-C3 Onboard Port -->
+      <path d="M 158 113 L 192 113" stroke="#34d399" stroke-width="2.2"/>
+      <polygon points="192,110 198,113 192,116" fill="#16a34a"/>
+
+      <!-- 5V VBUS Charge Routing: ESP32-C3 Onboard Port down to Tier 3 SPDT Switch (Pos 2) -->
+      <path d="M 192 125 L 172 125 L 172 183 L 192 183" fill="none" stroke="#34d399" stroke-width="2.2"/>
+      <polygon points="188,180 194,183 188,186" fill="#16a34a"/>
+      <rect x="148" y="146" width="48" height="11" rx="2" fill="#0b2e1e" stroke="#34d399" stroke-width="0.8"/>
+      <text x="172" y="154" fill="#34d399" font-size="6.2" font-weight="bold" text-anchor="middle">5V VBUS</text>
+
+      <!-- Battery Power to Tier 3 SPDT Switch (Pos 1) -->
+      <path d="M 158 198 L 192 198" stroke="#f87171" stroke-width="2.2"/>
+      <polygon points="188,195 194,198 188,201" fill="#f87171"/>
+
+      <!-- Common Ground Return to Tier 4 Low-Side Driver Ground Rail -->
+      <path d="M 158 256 L 180 256" stroke="#64748b" stroke-width="2.2"/>
+      <polygon points="180,253 186,256 180,259" fill="#cbd5e1"/>
+      <rect x="157" y="250" width="22" height="11" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/>
+      <text x="168" y="258" fill="#e2e8f0" font-size="5.8" font-weight="bold" text-anchor="middle">GND</text>
+
+      <!-- I2C Bus: Tier 2 (ESP32) up to Tier 1 (Sensors) -->
+      <path d="M 330 84 L 330 70" stroke="#10b981" stroke-width="2.2"/>
+      <polygon points="327,70 330,64 333,70" fill="#059669"/>
+      <rect x="305" y="71" width="50" height="11" rx="2" fill="#0b2e1e" stroke="#10b981" stroke-width="0.8"/>
+      <text x="330" y="79" fill="#6ee7b7" font-size="6.5" font-weight="bold" text-anchor="middle">I2C BUS</text>
+
+      <!-- PWM Lines: Tier 2 (LEDC) down into Tier 4 Drive Stage -->
+      <path d="M 746 118 L 759 118 L 759 256 L 768 256" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="3,2"/>
+      <polygon points="768,253 774,256 768,259" fill="#0284c7"/>
+      <path d="M 759 256 L 750 256" stroke="#38bdf8" stroke-width="2.2"/>
+      <polygon points="750,253 744,256 750,259" fill="#0284c7"/>
+      <rect x="748" y="180" width="22" height="11" rx="2" fill="#0b2840" stroke="#38bdf8" stroke-width="0.8"/>
+      <text x="759" y="188" fill="#38bdf8" font-size="5.8" font-weight="bold" text-anchor="middle">PWM</text>
+
+      <!-- High-Current Motor Bus: From Tier 3 to Tier 4 -->
+      <path d="M 235 214 L 235 228" stroke="#f87171" stroke-width="2.5"/>
+      <polygon points="232,228 235,234 238,228" fill="#f87171"/>
+
+      <!-- RIGHT SIDE: 4 MOTORS WITH PROPELLERS -->
+      <g transform="translate(768, 16)">
+        <rect width="160" height="268" rx="4" fill="#161b22" stroke="#94a3b8" stroke-width="1.3"/>
+        <text x="81" y="15" fill="#f1f5f9" font-size="8.8" font-weight="bold" text-anchor="middle">PROPULSION ACTUATORS</text>
+
+        <rect x="8" y="24" width="146" height="52" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <text x="14" y="38" fill="#f1f5f9" font-size="7.8" font-weight="bold">M1: Front-Right (CCW)</text>
+        <text x="14" y="50" fill="#94a3b8" font-size="7">8×20 mm Coreless • 55 mm Prop</text>
+        <text x="14" y="62" fill="#0284c7" font-size="6.8" font-weight="bold">CH1 Drive • Flyback Protected</text>
+
+        <rect x="8" y="82" width="146" height="52" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <text x="14" y="96" fill="#f1f5f9" font-size="7.8" font-weight="bold">M2: Rear-Right (CW)</text>
+        <text x="14" y="108" fill="#94a3b8" font-size="7">8×20 mm Coreless • 55 mm Prop</text>
+        <text x="14" y="120" fill="#0284c7" font-size="6.8" font-weight="bold">CH2 Drive • Flyback Protected</text>
+
+        <rect x="8" y="140" width="146" height="52" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <text x="14" y="154" fill="#f1f5f9" font-size="7.8" font-weight="bold">M3: Rear-Left (CCW)</text>
+        <text x="14" y="166" fill="#94a3b8" font-size="7">8×20 mm Coreless • 55 mm Prop</text>
+        <text x="14" y="178" fill="#0284c7" font-size="6.8" font-weight="bold">CH3 Drive • Flyback Protected</text>
+
+        <rect x="8" y="198" width="146" height="52" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <text x="14" y="212" fill="#f1f5f9" font-size="7.8" font-weight="bold">M4: Front-Left (CW)</text>
+        <text x="14" y="224" fill="#94a3b8" font-size="7">8×20 mm Coreless • 55 mm Prop</text>
+        <text x="14" y="236" fill="#0284c7" font-size="6.8" font-weight="bold">CH4 Drive • Flyback Protected</text>
+      </g>
+
+      <!-- Output drive arrow from Tier 4 to Motor block -->
+      <path d="M 750 256 L 768 256" stroke="#94a3b8" stroke-width="2"/>
+      <polygon points="768,253 774,256 768,259" fill="#94a3b8"/>
+  </g>
+</svg>

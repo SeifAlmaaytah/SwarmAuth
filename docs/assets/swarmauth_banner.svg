@@ -1,0 +1,94 @@
+<svg viewBox="0 0 1200 280" width="1200" height="280" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090e1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b192c"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="84%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowEmerald" cx="18%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base rounded card -->
+  <rect width="1200" height="280" rx="14" fill="url(#bgGrad)"/>
+  <rect width="1200" height="280" rx="14" fill="url(#grid)"/>
+  <rect width="1200" height="280" rx="14" fill="url(#glowCyan)"/>
+  <rect width="1200" height="280" rx="14" fill="url(#glowEmerald)"/>
+  <rect x="0.5" y="0.5" width="1199" height="279" rx="13.5" fill="none" stroke="#334155" stroke-opacity="0.7"/>
+  <rect x="48" y="34" width="76" height="4" rx="2" fill="url(#accentBar)"/>
+
+  <!-- Left: Wordmark & Subtitle -->
+  <text x="48" y="64" fill="#38bdf8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="2.4">ESP-NOW ZERO-TRUST MICRO-UAV SWARM</text>
+  <text x="48" y="124" fill="#f8fafc" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">SWARMAUTH</text>
+  <text x="48" y="158" fill="#cbd5e1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="17" font-weight="400">Zero-Trust Micro-UAV Avionics &amp; Authenticated ESP-NOW Swarm Architecture</text>
+
+  <!-- Bottom Metric Chips -->
+  <g transform="translate(48, 194)" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">
+    <rect x="0" y="0" width="154" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <circle cx="16" cy="17" r="4" fill="#34d399"/>
+    <text x="28" y="21.5" fill="#e2e8f0">ESP32-C3 RISC-V</text>
+
+    <rect x="166" y="0" width="148" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <circle cx="182" cy="17" r="4" fill="#38bdf8"/>
+    <text x="194" y="21.5" fill="#e2e8f0">250 Hz Flight Loop</text>
+
+    <rect x="326" y="0" width="174" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <circle cx="342" cy="17" r="4" fill="#c084fc"/>
+    <text x="354" y="21.5" fill="#e2e8f0">&lt;15 &#181;s HMAC-SHA256</text>
+
+    <rect x="512" y="0" width="168" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <circle cx="528" cy="17" r="4" fill="#f59e0b"/>
+    <text x="540" y="21.5" fill="#e2e8f0">4-Node Live Testbed</text>
+  </g>
+
+  <!-- Right: Vector Quadcopter + Security Shield Emblem -->
+  <g transform="translate(970, 140)">
+    <!-- Subtle Radar Rings -->
+    <circle cx="0" cy="0" r="106" fill="none" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="4,6"/>
+    <circle cx="0" cy="0" r="78" fill="none" stroke="#34d399" stroke-opacity="0.18" stroke-width="1"/>
+
+    <!-- Quad-X Arms -->
+    <line x1="-58" y1="-58" x2="58" y2="58" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+    <line x1="58" y1="-58" x2="-58" y2="58" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- 4 Rotors -->
+    <g stroke="#38bdf8" stroke-width="2" fill="#0f172a">
+      <circle cx="-62" cy="-62" r="24" fill-opacity="0.65"/>
+      <circle cx="62" cy="-62" r="24" fill-opacity="0.65"/>
+      <circle cx="-62" cy="62" r="24" fill-opacity="0.65"/>
+      <circle cx="62" cy="62" r="24" fill-opacity="0.65"/>
+    </g>
+    <!-- Rotor Hubs & Spin Arcs -->
+    <g fill="#34d399">
+      <circle cx="-62" cy="-62" r="5"/>
+      <circle cx="62" cy="-62" r="5"/>
+      <circle cx="-62" cy="62" r="5"/>
+      <circle cx="62" cy="62" r="5"/>
+    </g>
+    <g fill="none" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.55">
+      <path d="M -78 -62 A 16 16 0 0 1 -62 -78"/>
+      <path d="M 78 -62 A 16 16 0 0 0 62 -78"/>
+      <path d="M -78 62 A 16 16 0 0 0 -62 78"/>
+      <path d="M 78 62 A 16 16 0 0 1 62 78"/>
+    </g>
+
+    <!-- Central Security Shield -->
+    <path d="M 0 -34 L 28 -22 L 28 4 C 28 22 14 34 0 40 C -14 34 -28 22 -28 4 L -28 -22 Z"
+          fill="#0f172a" stroke="#34d399" stroke-width="2.5"/>
+    <path d="M -10 2 L -3 9 L 12 -7" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

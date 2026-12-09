@@ -1,0 +1,79 @@
+<svg viewBox="0 0 976 229" width="976" height="229" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif">
+  <rect width="976" height="229" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="22" y="25" fill="#f0f6fc" font-size="13" font-weight="700" letter-spacing="0.2">Figure 2: Zero-Trust Cryptographic Protocol &amp; Mutual Handshake</text>
+  <line x1="18" y1="35" x2="958" y2="35" stroke="#21262d" stroke-width="1"/>
+  <g transform="translate(18, 38)">
+    
+
+      <!-- LEADER (GROUND STATION / LEADER DRONE) -->
+      <g transform="translate(10, 6)">
+        <rect width="200" height="158" rx="4" fill="#161b22" stroke="#60a5fa" stroke-width="1.4"/>
+        <text x="100" y="16" fill="#93c5fd" font-size="9.4" font-weight="bold" text-anchor="middle">GROUND / LEADER NODE</text>
+        <text x="100" y="27" fill="#94a3b8" font-size="7.2" text-anchor="middle">Pre-Shared Key: PSK (256-Bit)</text>
+        <rect x="8" y="34" width="184" height="116" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <text x="14" y="49" fill="#f1f5f9" font-size="7.8" font-weight="bold">1. Generate Nonce N_L (128-bit TRNG)</text>
+        <text x="14" y="63" fill="#94a3b8" font-size="7.6">2. Transmit SA_PKT_HELLO</text>
+        <text x="14" y="77" fill="#94a3b8" font-size="7.6">3. Verify AUTH_REPLY (&lt;15 μs)</text>
+        <text x="14" y="91" fill="#60a5fa" font-size="7.6" font-weight="bold">4. Derive K_session via KDF</text>
+        <text x="14" y="105" fill="#94a3b8" font-size="7.6">5. Sign 50 Hz Commands (HMAC)</text>
+        <text x="14" y="119" fill="#94a3b8" font-size="7.2">Monotonic Replay Counter C++</text>
+        <text x="14" y="138" fill="#f87171" font-size="7.2" font-weight="bold">• Leader Failover on &gt;750ms timeout</text>
+      </g>
+
+      <!-- PROTOCOL TRANSACTIONS (CENTER) -->
+      <g transform="translate(220, 6)">
+        <text x="245" y="14" fill="#f1f5f9" font-size="9" font-weight="bold" text-anchor="middle">ZERO-TRUST WIRELESS ESP-NOW TRANSACTIONS</text>
+
+        <!-- Message 1 -->
+        <g transform="translate(0, 20)">
+          <path d="M 10 12 L 475 12" stroke="#38bdf8" stroke-width="2.2"/>
+          <polygon points="475,8 485,12 475,16" fill="#2563eb"/>
+          <rect x="75" y="2" width="340" height="20" rx="3" fill="#0e1e36" stroke="#3b82f6" stroke-width="1.1"/>
+          <text x="245" y="16" fill="#60a5fa" font-size="8" font-weight="bold" text-anchor="middle">1. SA_PKT_HELLO [Nonce_L (128-bit) + Signed PSK Token]</text>
+        </g>
+
+        <!-- Message 2 -->
+        <g transform="translate(0, 46)">
+          <path d="M 480 12 L 15 12" stroke="#38bdf8" stroke-width="2.2"/>
+          <polygon points="15,8 5,12 15,16" fill="#0284c7"/>
+          <rect x="65" y="2" width="360" height="20" rx="3" fill="#0c2033" stroke="#38bdf8" stroke-width="1.1"/>
+          <text x="245" y="16" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">2. SA_PKT_AUTH_REPLY [Nonce_L + Nonce_F + HMAC Token]</text>
+        </g>
+
+        <!-- Message 3 -->
+        <g transform="translate(0, 72)">
+          <path d="M 10 12 L 475 12" stroke="#34d399" stroke-width="2.2"/>
+          <polygon points="475,8 485,12 475,16" fill="#16a34a"/>
+          <rect x="55" y="2" width="380" height="20" rx="3" fill="#0a221a" stroke="#34d399" stroke-width="1.1"/>
+          <text x="245" y="16" fill="#34d399" font-size="8" font-weight="bold" text-anchor="middle">3. SA_PKT_SESSION [SessionID • K_session Derived via KDF]</text>
+        </g>
+
+        <!-- Message 4 -->
+        <g transform="translate(0, 98)">
+          <path d="M 10 12 L 475 12" stroke="#f87171" stroke-width="2.2"/>
+          <polygon points="475,8 485,12 475,16" fill="#f87171"/>
+          <rect x="40" y="2" width="410" height="20" rx="3" fill="#261216" stroke="#f87171" stroke-width="1.1"/>
+          <text x="245" y="16" fill="#fca5a5" font-size="8" font-weight="bold" text-anchor="middle">4. SA_PKT_COMMAND [Counter++ | Roll | Pitch | Yaw | Throttle | HMAC]</text>
+        </g>
+
+        <!-- Defense Badge -->
+        <rect x="40" y="128" width="410" height="20" rx="3" fill="#261c0b" stroke="#fbbf24" stroke-width="1.1"/>
+        <text x="245" y="142" fill="#fbbf24" font-size="7.4" font-weight="bold" text-anchor="middle">DEFENSE: Stale Counter → Drop Replay • Bad HMAC → Reject Packet • Timeout &gt;750ms → Failover</text>
+      </g>
+
+      <!-- FOLLOWER (MICRO-UAV SWARM NODE) -->
+      <g transform="translate(720, 6)">
+        <rect width="210" height="158" rx="4" fill="#161b22" stroke="#34d399" stroke-width="1.4"/>
+        <text x="105" y="16" fill="#6ee7b7" font-size="9.4" font-weight="bold" text-anchor="middle">FOLLOWER (SWARM UAV)</text>
+        <text x="105" y="27" fill="#94a3b8" font-size="7.2" text-anchor="middle">On-Chip SHA-256 Engine</text>
+        <rect x="8" y="34" width="194" height="116" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <text x="14" y="49" fill="#f1f5f9" font-size="7.8" font-weight="bold">1. Generate Nonce N_F (128-bit)</text>
+        <text x="14" y="63" fill="#34d399" font-size="7.6" font-weight="bold">2. Compute K_session via KDF</text>
+        <text x="14" y="77" fill="#fbbf24" font-size="7.6" font-weight="bold">3. Hardware Verification: &lt;15 μs</text>
+        <text x="14" y="91" fill="#94a3b8" font-size="7.6">4. Constant-Time Tag Validation</text>
+        <text x="14" y="105" fill="#94a3b8" font-size="7.6">5. Discard Replays &amp; Bad Tags</text>
+        <text x="14" y="119" fill="#94a3b8" font-size="7.2">Execute 250 Hz Attitude Loop</text>
+        <text x="14" y="138" fill="#f87171" font-size="7.2" font-weight="bold">Failover: Backup Leader Election</text>
+      </g>
+  </g>
+</svg>

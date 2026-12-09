@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwarmAuth Control</title>
+  <link rel="stylesheet" href="/styles.css?v=17">
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <p>ESP-NOW Zero-Trust Swarm Security &amp; Flight Control</p>
+      <h1>SwarmAuth Control</h1>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Page navigation">
+      <button id="navFlightBtn" class="tab-btn active" type="button">Flight Dashboard</button>
+    </nav>
+
+    <div class="serial-bar" aria-label="Ground bridge connection">
+      <span id="serialPill" class="pill warn">Searching</span>
+      <select id="portSelect" aria-label="Serial port"></select>
+      <button id="autoConnectBtn" class="btn" type="button">Auto</button>
+      <button id="disconnectBtn" class="btn ghost" type="button">Disconnect</button>
+    </div>
+  </header>
+
+  <section class="status-grid" aria-label="Swarm metrics">
+    <article class="metric">
+      <span id="authMetricLabel">Follower auth</span>
+      <strong id="authMetric">Waiting</strong>
+    </article>
+    <article class="metric link-metric" id="leaderLinkCard">
+      <span id="leaderLinkLabel">Leader link</span>
+      <strong id="leaderLinkMetric">Waiting</strong>
+      <small id="leaderLinkAge">no packets</small>
+    </article>
+    <article class="metric link-metric" id="followerLinkCard">
+      <span id="followerLinkLabel">Follower link</span>
+      <strong id="followerLinkMetric">Waiting</strong>
+      <small id="followerLinkAge">no packets</small>
+    </article>
+    <article class="metric link-metric" id="maliciousLinkCard">
+      <span>Malicious link</span>
+      <strong id="maliciousLinkMetric">Waiting</strong>
+      <small id="maliciousLinkAge">no packets</small>
+    </article>
+    <article class="metric">
+      <span>K_GL live latency</span>
+      <strong id="kGlLatencyMetric">n/a</strong>
+    </article>
+    <article class="metric">
+      <span>K_LF live latency</span>
+      <strong id="kLfLatencyMetric">n/a</strong>
+    </article>
+    <article class="metric">
+      <span>Blocked attacks</span>
+      <strong id="attackMetric">0</strong>
+    </article>
+    <article class="metric">
+      <span>Telemetry packets</span>
+      <strong id="telemetryMetric">0</strong>
+    </article>
+  </section>
+
+  <section class="panel protocol-panel" aria-label="Protocol monitor">
+    <div class="panel-head">
+      <div>
+        <h2>Protocol Monitor</h2>
+        <p id="protocolSummary">Waiting for ground bridge serial data</p>
+      </div>
+    </div>
+    <div class="protocol-grid">
+      <div><span>Protocol</span><strong id="protocolName">SwarmAuth</strong></div>
+      <div><span>Transport</span><strong id="protocolTransport">ESP-NOW</strong></div>
+      <div><span>WiFi Channel</span><strong id="wifiChannel">waiting</strong></div>
+      <div><span>Ground-Link</span><strong id="groundLinkState">waiting</strong></div>
+      <div><span>Leader-Follower Link (K_LF)</span><strong id="swarmLinkState">waiting</strong></div>
+      <div><span>Attitude PID</span><strong id="attitudePidState">Always On</strong></div>
+      <div><span>Ground Session</span><strong id="groundSessionValue">waiting</strong></div>
+      <div><span>Leadership</span><strong id="leaderElectionState">Primary leader</strong></div>
+      <div><span>Command Rate / Drone</span><strong id="commandRate">33 Hz</strong></div>
+      <div><span>Telemetry Rate</span><strong id="telemetryRate">10 Hz</strong></div>
+      <div><span>Flight Loop</span><strong id="flightLoopRate">250 Hz</strong></div>
+      <div><span>Ground MAC</span><strong id="groundMacValue">waiting</strong></div>
+      <div><span>Active Leader MAC</span><strong id="leaderMacValue">waiting</strong></div>
+      <div><span>Ignored Serial Noise</span><strong id="serialNoiseValue">0</strong></div>
+    </div>
+  </section>
+
+  <!-- PAGE 1: MAIN FLIGHT DASHBOARD -->
+  <div id="flightPage" class="page-view">
+    <section class="main-grid">
+      <section id="commandPanel" class="panel control-panel" aria-label="Selected target controls">
+        <fieldset class="control-targets">
+          <legend>Control Target</legend>
+          <label id="targetLeaderBox" class="target-option selected">
+            <input id="targetLeader" type="radio" name="controlTarget" value="leader" checked>
+            <span><strong id="targetLeaderTitle">1 Leader</strong><small id="targetLeaderRoute">Ground direct</small></span>
+          </label>
+          <label id="targetFollowerBox" class="target-option unavailable">
+            <input id="targetFollower" type="radio" name="controlTarget" value="follower" disabled>
+            <span><strong id="targetFollowerTitle">2 Follower</strong><small id="targetFollowerRoute">via Leader</small></span>
+          </label>
+          <label id="targetMaliciousBox" class="target-option unavailable">
+            <input id="targetMalicious" type="radio" name="controlTarget" value="malicious" disabled>
+            <span><strong>3 Malicious</strong><small>Ground direct secure</small></span>
+          </label>
+        </fieldset>
+
+        <div class="panel-head">
+          <div>
+            <h2 id="commandPanelTitle">Flight Command</h2>
+            <p id="commandSummary">thr 0 | roll 0.0 | pitch 0.0 | yaw 0.0 | alt 80</p>
+          </div>
+          <div class="switch-row flight-only">
+            <label class="switch">
+              <input id="altitudeHoldToggle" type="checkbox">
+              <span>Altitude Hold</span>
+            </label>
+            <label class="switch">
+              <input id="visionToggle" type="checkbox">
+              <span>Vision</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="button-row flight-only">
+          <button id="authBtn" class="btn primary" type="button">A Reauthenticate</button>
+          <button id="armBtn" class="btn success" type="button">Start Arm</button>
+          <button id="disarmBtn" class="btn danger" type="button">Back Disarm</button>
+        </div>
+
+        <div class="sliders flight-only">
+          <label>
+            <span>Throttle <output id="throttleValue">0</output></span>
+            <input id="throttle" type="range" min="0" max="1000" value="0">
+          </label>
+          <label>
+            <span>Roll <output id="rollValue">0.0 deg</output></span>
+            <input id="roll" type="range" min="-300" max="300" value="0">
+          </label>
+          <label>
+            <span>Pitch <output id="pitchValue">0.0 deg</output></span>
+            <input id="pitch" type="range" min="-300" max="300" value="0">
+          </label>
+          <label>
+            <span>Yaw <output id="yawValue">0.0 deg</output></span>
+            <input id="yaw" type="range" min="-500" max="500" value="0">
+          </label>
+          <label>
+            <span>Altitude <output id="altitudeValue">80 cm</output></span>
+            <input id="altitude" type="range" min="10" max="200" value="80">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel attack-panel" aria-label="Attack controls">
+        <div class="panel-head">
+          <div>
+            <h2>Selected Attacks</h2>
+            <p id="lastAttack">Ready</p>
+          </div>
+        </div>
+        <div id="attackGrid" class="attack-grid unavailable" aria-disabled="true">
+          <button class="btn attack" data-command="replay" type="button">B Replay</button>
+          <button class="btn attack" data-command="attack badtag" type="button">X Bad HMAC</button>
+          <button class="btn attack" data-command="attack fakeauth" type="button">Y Fake Auth</button>
+          <button class="btn attack" data-command="attack burst" type="button">LB Burst</button>
+          <button class="btn ghost" data-command="attack stop" type="button">RB Stop</button>
+        </div>
+        <div class="gamepad-box">
+          <span>Controller</span>
+          <strong id="gamepadName">Not detected</strong>
+          <p id="gamepadState">Press any mapped button after pairing.</p>
+        </div>
+      </section>
+
+      <section id="cameraPanel" class="panel camera-panel collapsed" aria-label="Visual sensor stabilization">
+        <div class="panel-head">
+          <div>
+            <h2>Visual System Hold</h2>
+            <p id="visionStatus"></p>
+          </div>
+          <div class="camera-actions">
+            <label class="vision-axis-toggle"><input id="visionInvertX" type="checkbox"> Reverse X</label>
+            <label class="vision-axis-toggle"><input id="visionInvertY" type="checkbox"> Reverse Y</label>
+            <button id="cameraToggleBtn" class="btn ghost" type="button" aria-expanded="false" aria-controls="cameraBody">Show</button>
+            <button id="cameraCalibrateBtn" class="btn ghost" type="button">Calibrate</button>
+            <button id="cameraBtn" class="btn" type="button">Start Sensor</button>
+          </div>
+        </div>
+        <div class="vision-identities" aria-label="Visual identity registration">
+          <span id="visionLeaderIdentity">Leader waiting</span>
+          <span id="visionFollowerIdentity">Follower waiting</span>
+        </div>
+        <div id="cameraBody" class="camera-body">
+          <div class="camera-stage">
+            <video id="cameraVideo" playsinline muted></video>
+            <canvas id="cameraCanvas" width="640" height="360"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="telemetry-grid" aria-label="Drone telemetry">
+        <article class="telemetry-card" id="leaderCard">
+          <h2 id="leaderCardTitle">Leader</h2>
+          <dl>
+            <div><dt>Auth</dt><dd id="leaderAuth">n/a</dd></div>
+            <div><dt>Altitude</dt><dd id="leaderAlt">n/a</dd></div>
+            <div><dt>Roll</dt><dd id="leaderRoll">n/a</dd></div>
+            <div><dt>Pitch</dt><dd id="leaderPitch">n/a</dd></div>
+            <div><dt>Reject</dt><dd id="leaderReject">n/a</dd></div>
+            <div><dt>MPU</dt><dd id="leaderMpu">n/a</dd></div>
+            <div><dt>ToF</dt><dd id="leaderTof">n/a</dd></div>
+            <div><dt>PWM</dt><dd id="leaderPwm">n/a</dd></div>
+          </dl>
+          <div class="motors" id="leaderMotors"></div>
+        </article>
+        <article class="telemetry-card" id="followerCard">
+          <h2 id="followerCardTitle">Follower</h2>
+          <dl>
+            <div><dt>Auth</dt><dd id="followerAuth">n/a</dd></div>
+            <div><dt>Altitude</dt><dd id="followerAlt">n/a</dd></div>
+            <div><dt>Roll</dt><dd id="followerRoll">n/a</dd></div>
+            <div><dt>Pitch</dt><dd id="followerPitch">n/a</dd></div>
+            <div><dt>Reject</dt><dd id="followerReject">n/a</dd></div>
+            <div><dt>MPU</dt><dd id="followerMpu">n/a</dd></div>
+            <div><dt>ToF</dt><dd id="followerTof">n/a</dd></div>
+            <div><dt>PWM</dt><dd id="followerPwm">n/a</dd></div>
+          </dl>
+          <div class="motors" id="followerMotors"></div>
+        </article>
+        <article class="telemetry-card" id="maliciousCard">
+          <h2>Malicious</h2>
+          <dl>
+            <div><dt>Auth</dt><dd id="maliciousAuth">n/a</dd></div>
+            <div><dt>Reject</dt><dd id="maliciousReject">n/a</dd></div>
+            <div><dt>MPU</dt><dd id="maliciousMpu">n/a</dd></div>
+            <div><dt>Roll</dt><dd id="maliciousRoll">n/a</dd></div>
+            <div><dt>Pitch</dt><dd id="maliciousPitch">n/a</dd></div>
+            <div><dt>Range</dt><dd id="maliciousRange">n/a</dd></div>
+            <div><dt>ToF</dt><dd id="maliciousTof">n/a</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <details class="panel log-panel" aria-label="Event feed" open>
+        <summary class="log-summary">
+          <div>
+            <h2>Live Evidence</h2>
+            <p id="packetSizes">Packet sizes waiting</p>
+          </div>
+          <span class="log-summary-state">Session history</span>
+        </summary>
+        <div class="log-body">
+          <ol id="eventList" class="event-list"></ol>
+        </div>
+      </details>
+    </section>
+  </div>
+
+</main>
+
+<script src="/app.js?v=22" defer></script>
+</body>
+</html>

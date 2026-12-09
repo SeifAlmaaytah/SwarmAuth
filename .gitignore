@@ -1,0 +1,39 @@
+# Temp, build, capture, and local workspace directories
+tmp/
+here/
+output/
+outputs/
+.agents/
+docs_pdf/
+
+# Large media, telemetry logs, and runtime state
+*.ndjson
+*.xlsx
+*.mp4
+*.mov
+*.avi
+*.log
+status.json
+
+# Root PDF duplicates (curated copies live in docs/pdf/)
+/SwarmAuth System Summary & Recommendation.pdf
+/SwarmAuth_Complete_System_Documentation.pdf
+/SwarmAuth_Visual_Guide.pdf
+/SwarmAuth_Hardware_Summary.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
