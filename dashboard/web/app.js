@@ -119,6 +119,11 @@ const TOF_STATUS_LABELS = new Map([
 const GAMEPAD_POLL_MS = 16;
 const GAMEPAD_DEADZONE = 0.18;
 const MAX_VISIBLE_EVENTS = 250;
+const CHART_MAX_POINTS = 100;
+const telemetryHistory = {
+  leader: [],
+  follower: [],
+};
 const GAMEPAD_EXPO = 0.35;
 const GAMEPAD_AXIS_LOCK_MIN = 0.24;
 const GAMEPAD_AXIS_LOCK_RATIO = 0.55;
@@ -265,6 +270,8 @@ function initElements() {
     "maliciousTof",
     "packetSizes",
     "eventList",
+    "telemetryChart",
+    "chartSubtitle",
     "navFlightBtn",
     "flightPage",
   ].forEach((id) => {
@@ -548,6 +555,7 @@ function selectControlTarget(target, publish = true) {
   syncControlsFromState();
   renderCommand();
   updateAttackControls();
+  drawTelemetryChart();
   if (publish) sendState(true);
 }
 
@@ -860,6 +868,107 @@ function renderTelemetry(source, message) {
     els.kGlLatencyMetric.textContent = formatLiveLatency(message.k_gl_latency_ms);
     els.kLfLatencyMetric.textContent = "Unavailable";
   }
+
+  const chartKey = promotedLeader ? "leader" : (source === "follower" ? "follower" : "leader");
+  const history = telemetryHistory[chartKey];
+  if (history) {
+    history.push({
+      roll: Number(message.roll_deg ?? 0),
+      pitch: Number(message.pitch_deg ?? 0),
+      alt: Number(message.alt_cm ?? 0),
+    });
+    if (history.length > CHART_MAX_POINTS) {
+      history.shift();
+    }
+    const viewedKey = activeTarget === "follower" && !electedLeaderActive ? "follower" : "leader";
+    if (chartKey === viewedKey) {
+      drawTelemetryChart();
+    }
+  }
+}
+
+function drawTelemetryChart() {
+  const canvas = els.telemetryChart;
+  if (!canvas || typeof canvas.getContext !== "function") return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const viewedKey = activeTarget === "follower" && !electedLeaderActive ? "follower" : "leader";
+  if (els.chartSubtitle) {
+    els.chartSubtitle.textContent =
+      `10-second rolling attitude & altitude waveform (${displayTargetLabel(viewedKey)})`;
+  }
+  const samples = telemetryHistory[viewedKey] || [];
+  const w = canvas.width;
+  const h = canvas.height;
+  const padL = 46;
+  const padR = 46;
+  const padT = 16;
+  const padB = 22;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#070b12";
+  ctx.fillRect(0, 0, w, h);
+
+  // Grid lines & zero-attitude center line
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i += 1) {
+    const y = padT + (plotH * i) / 4;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+  ctx.setLineDash([4, 4]);
+  const midY = padT + plotH / 2;
+  ctx.beginPath();
+  ctx.moveTo(padL, midY);
+  ctx.lineTo(w - padR, midY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  ctx.textAlign = "right";
+  ctx.fillText("+25°", padL - 8, padT + 9);
+  ctx.fillText("0°", padL - 8, midY + 4);
+  ctx.fillText("-25°", padL - 8, padT + plotH);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText("150cm", w - padR + 8, padT + 9);
+  ctx.fillText("75cm", w - padR + 8, midY + 4);
+  ctx.fillText("0cm", w - padR + 8, padT + plotH);
+
+  if (samples.length < 2) {
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText("Waiting for 10 Hz telemetry samples...", w / 2, midY + 4);
+    return;
+  }
+
+  const plotSeries = (getter, color, minV, maxV) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    samples.forEach((sample, idx) => {
+      const x = padL + (idx / (CHART_MAX_POINTS - 1)) * plotW;
+      const ratio = clamp((getter(sample) - minV) / (maxV - minV), 0, 1);
+      const y = padT + (1 - ratio) * plotH;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  };
+
+  plotSeries((s) => s.alt, "#fbbf24", 0, 150);
+  plotSeries((s) => s.roll, "#38bdf8", -25, 25);
+  plotSeries((s) => s.pitch, "#34d399", -25, 25);
 }
 
 function displayTargetLabel(target) {
@@ -1663,6 +1772,7 @@ function main() {
   setupTabs();
   setupKeyboard();
   renderCommand();
+  drawTelemetryChart();
   fetchStatus();
   startLoops();
   window.addEventListener("beforeunload", () => {

@@ -17,6 +17,8 @@ static const uint8_t SA_VERSION = 1;
 static const uint8_t SA_TAG_LEN = 16;
 static const uint8_t SA_KEY_LEN = 32;
 static const uint8_t SA_NONCE_LEN = 16;
+
+#include "swarmauth_config.h"
 static const uint8_t SA_ESPNOW_CHANNEL = 6;
 static const uint32_t SA_SERIAL_BAUD = 115200;
 // Authentication runs only while disconnected. A short retry keeps a rebooted
@@ -209,7 +211,9 @@ class SaRxQueue {
 public:
   bool push(const uint8_t *mac, const uint8_t *data, int len) {
     if (len < 0 || len > SA_ESPNOW_MAX_DATA) {
+      portENTER_CRITICAL(&mux);
       droppedCount++;
+      portEXIT_CRITICAL(&mux);
       return false;
     }
 
@@ -317,7 +321,7 @@ static inline const char *saRejectName(uint8_t code) {
 }
 
 static inline bool saConstantTimeEqual(const uint8_t *a, const uint8_t *b, size_t len) {
-  uint8_t diff = 0;
+  volatile uint8_t diff = 0;
   for (size_t i = 0; i < len; ++i) {
     diff |= a[i] ^ b[i];
   }
@@ -334,14 +338,16 @@ static inline bool saHmacSha256(const uint8_t key[SA_KEY_LEN], const uint8_t *da
 }
 
 template <typename PacketT>
-static inline void saSignPacket(PacketT &packet, const uint8_t key[SA_KEY_LEN]) {
+static inline bool saSignPacket(PacketT &packet, const uint8_t key[SA_KEY_LEN]) {
   uint8_t digest[32];
   memset(reinterpret_cast<uint8_t *>(&packet) + sizeof(PacketT) - SA_TAG_LEN, 0, SA_TAG_LEN);
-  if (saHmacSha256(key, reinterpret_cast<const uint8_t *>(&packet),
-                  sizeof(PacketT) - SA_TAG_LEN, digest)) {
-    memcpy(reinterpret_cast<uint8_t *>(&packet) + sizeof(PacketT) - SA_TAG_LEN,
-           digest, SA_TAG_LEN);
+  if (!saHmacSha256(key, reinterpret_cast<const uint8_t *>(&packet),
+                    sizeof(PacketT) - SA_TAG_LEN, digest)) {
+    return false;
   }
+  memcpy(reinterpret_cast<uint8_t *>(&packet) + sizeof(PacketT) - SA_TAG_LEN,
+         digest, SA_TAG_LEN);
+  return true;
 }
 
 template <typename PacketT>

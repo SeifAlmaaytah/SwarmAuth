@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import mimetypes
 import os
 import queue
@@ -1287,6 +1288,252 @@ class SerialManager:
                     self.dashboard.ingest_serial_line(line_bytes.decode("utf-8", errors="replace"))
 
 
+class DemoSerialManager:
+    """Hardware-free 4-node simulator for interactive dashboard demonstrations."""
+
+    def __init__(self, dashboard: DashboardState, hub: EventHub) -> None:
+        self.dashboard = dashboard
+        self.hub = hub
+        self._lock = threading.Lock()
+        self._connected = True
+        self._stop = threading.Event()
+        self._counter = 1
+        self._burst_active = False
+        self._armed = {"leader": False, "follower": False}
+        self._targets = {
+            "leader": {"thr": 0, "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "alt": 80},
+            "follower": {"thr": 0, "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "alt": 80},
+        }
+        self._last_reject = {"leader": "NONE", "follower": "NONE", "malicious": "NONE"}
+        self._thread = threading.Thread(target=self._run, name="demo-simulator", daemon=True)
+        self._thread.start()
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "connected": self._connected,
+                "port": "DEMO",
+                "status": "connected" if self._connected else "disconnected",
+                "lastError": None,
+                "preferredPort": "DEMO",
+                "ports": [{"device": "DEMO", "description": "SwarmAuth 4-Node Hardware Simulator"}],
+            }
+
+    def set_preferred_port(self, port: str | None) -> None:
+        with self._lock:
+            self._connected = True
+        self._emit_handshake()
+        self.hub.publish({"type": "status", "serial": self.snapshot()})
+
+    def disconnect(self, manual: bool) -> None:
+        with self._lock:
+            self._connected = False
+            self._burst_active = False
+            self._armed = {"leader": False, "follower": False}
+        self.dashboard.reset_links()
+        self.hub.publish({"type": "status", "serial": self.snapshot()})
+        self.hub.publish({"type": "links", "links": self.dashboard.links_snapshot()})
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread.is_alive():
+            self._thread.join(timeout=1.0)
+
+    def _emit(self, payload: dict[str, Any]) -> None:
+        self.dashboard.ingest_serial_line(json.dumps(payload, separators=(",", ":")))
+
+    def _emit_handshake(self) -> None:
+        self._emit({
+            "node": "ground",
+            "event": "boot",
+            "mac": "02:00:00:00:00:01",
+            "target_channel": 6,
+            "actual_channel": 6,
+        })
+        self._emit({
+            "event": "packet_sizes",
+            "hello": 50,
+            "auth_reply": 66,
+            "session": 66,
+            "command": 50,
+            "telemetry": 66,
+            "reject": 46,
+            "beacon": 60,
+        })
+        self._emit({
+            "node": "ground",
+            "event": "ground_auth_reply_sent",
+            "leader": "02:00:00:00:00:02",
+            "ok": True,
+            "role": "leader",
+        })
+        self._emit({
+            "node": "ground",
+            "event": "ground_session_active",
+            "leader": "02:00:00:00:00:02",
+            "session": "0x454A8A81",
+            "role": "leader",
+            "rtt_ms": 14,
+        })
+        self._emit({
+            "node": "ground",
+            "event": "leader_beacon",
+            "leader": "02:00:00:00:00:02",
+            "uptime_ms": 4200,
+        })
+
+    def write_line(self, line: str) -> bool:
+        cmd = line.strip()
+        if not cmd:
+            return False
+        with self._lock:
+            if not self._connected:
+                return False
+            if cmd == "auth":
+                self._emit_handshake()
+                return True
+            if cmd.startswith("arm "):
+                idx = cmd.split()[-1]
+                name = "follower" if idx == "1" else "leader"
+                self._armed[name] = True
+                self._emit({"node": "ground", "event": "armed_requested", "target": name})
+                return True
+            if cmd.startswith("disarm "):
+                arg = cmd.split()[-1]
+                if arg == "all":
+                    self._armed = {"leader": False, "follower": False}
+                    self._emit({"node": "ground", "event": "disarmed_all"})
+                else:
+                    name = "follower" if arg == "1" else "leader"
+                    self._armed[name] = False
+                    self._emit({"node": "ground", "event": "disarmed", "target": name})
+                return True
+            if cmd == "land all":
+                self._armed = {"leader": False, "follower": False}
+                for t in self._targets.values():
+                    t["thr"] = 0
+                return True
+            if cmd.startswith("c "):
+                parts = cmd.split()
+                if len(parts) >= 8:
+                    target_id = int(parts[1])
+                    name = "follower" if target_id == 1 else "leader"
+                    if name in self._targets:
+                        self._targets[name] = {
+                            "thr": int(parts[2]),
+                            "roll": int(parts[3]) / 10.0,
+                            "pitch": int(parts[4]) / 10.0,
+                            "yaw": int(parts[5]) / 10.0,
+                            "alt": int(parts[6]),
+                        }
+                return True
+            if cmd == "replay":
+                self._last_reject["follower"] = "REPLAY_COUNTER"
+                self._emit({
+                    "node": "ground",
+                    "event": "attack_blocked",
+                    "packet": "COMMAND",
+                    "reason": "REPLAY",
+                    "offender": "02:00:00:00:00:04",
+                })
+                return True
+            if cmd == "attack badtag":
+                self._last_reject["malicious"] = "BAD_HMAC_TAG"
+                self._emit({
+                    "node": "ground",
+                    "event": "attack_blocked",
+                    "packet": "COMMAND",
+                    "reason": "BAD_TAG",
+                    "offender": "02:00:00:00:00:04",
+                })
+                return True
+            if cmd == "attack fakeauth":
+                self._last_reject["malicious"] = "UNKNOWN_PEER"
+                self._emit({
+                    "node": "ground",
+                    "event": "attack_blocked",
+                    "packet": "HELLO",
+                    "reason": "UNKNOWN_PEER",
+                    "offender": "02:00:00:00:00:04",
+                })
+                return True
+            if cmd == "attack burst":
+                self._burst_active = True
+                return True
+            if cmd == "attack stop":
+                self._burst_active = False
+                return True
+        return True
+
+    def _run(self) -> None:
+        self._emit_handshake()
+        t0 = time.monotonic()
+        while not self._stop.wait(0.1):
+            with self._lock:
+                if not self._connected:
+                    continue
+                elapsed = time.monotonic() - t0
+                self._counter += 1
+                cnt = self._counter
+                burst = self._burst_active
+                for role in ("leader", "follower"):
+                    cfg = self._targets[role]
+                    armed = self._armed[role]
+                    thr = cfg["thr"] if armed else 0
+                    base_pwm = int(max(0, min(1023, thr * 1.023)))
+                    wobble = math.sin(elapsed * 2.2 + (0.9 if role == "follower" else 0.0))
+                    roll = round(cfg["roll"] + wobble * (1.4 if armed else 0.25), 2)
+                    pitch = round(cfg["pitch"] + math.cos(elapsed * 1.7) * (1.1 if armed else 0.2), 2)
+                    alt = int(max(3, min(180, (cfg["alt"] if armed else 5) + math.sin(elapsed * 1.3) * (3 if armed else 0))))
+                    motors = [
+                        max(0, min(1023, base_pwm + int(roll * 6 - pitch * 5))),
+                        max(0, min(1023, base_pwm + int(-roll * 6 - pitch * 5))),
+                        max(0, min(1023, base_pwm + int(roll * 6 + pitch * 5))),
+                        max(0, min(1023, base_pwm + int(-roll * 6 + pitch * 5))),
+                    ]
+                    self._emit({
+                        "node": "ground",
+                        "event": "telemetry",
+                        "from": role,
+                        "counter": cnt,
+                        "roll_deg": roll,
+                        "pitch_deg": pitch,
+                        "alt_cm": alt,
+                        "follower_authenticated": True,
+                        "mpu_ok": True,
+                        "tof_ok": True,
+                        "tof_status": 0,
+                        "motor_output_enabled": armed,
+                        "last_reject": self._last_reject[role],
+                        "k_gl_latency_ms": 14,
+                        "k_lf_latency_ms": 18,
+                        "motors": motors,
+                    })
+                self._emit({
+                    "node": "ground",
+                    "event": "telemetry",
+                    "from": "malicious",
+                    "counter": cnt,
+                    "roll_deg": round(math.sin(elapsed * 0.7) * 0.3, 2),
+                    "pitch_deg": round(math.cos(elapsed * 0.6) * 0.2, 2),
+                    "range_cm": 42,
+                    "follower_authenticated": False,
+                    "mpu_ok": True,
+                    "tof_ok": True,
+                    "tof_status": 0,
+                    "motor_output_enabled": False,
+                    "last_reject": self._last_reject["malicious"],
+                })
+                if burst and cnt % 2 == 0:
+                    self._emit({
+                        "node": "ground",
+                        "event": "attack_blocked",
+                        "packet": "COMMAND",
+                        "reason": "NOT_AUTHENTICATED",
+                        "offender": "02:00:00:00:00:04",
+                    })
+
+
 class CommandWatchdog:
     def __init__(
         self,
@@ -1520,13 +1767,19 @@ class AppContext:
         baud: int,
         excel_path: Path | None,
         enable_excel: bool = True,
+        demo_mode: bool = False,
     ) -> None:
         self.hub = EventHub()
+        self.demo_mode = demo_mode
         self.excel_logger = (
             LiveExcelLogger(excel_path) if (enable_excel and excel_path is not None) else None
         )
         self.dashboard = DashboardState(self.hub, self.excel_logger)
-        self.serial = SerialManager(self.dashboard, self.hub, preferred_port, baud)
+        self.serial: Any = (
+            DemoSerialManager(self.dashboard, self.hub)
+            if demo_mode
+            else SerialManager(self.dashboard, self.hub, preferred_port, baud)
+        )
         self.watchdog = CommandWatchdog(self.serial, self.hub, self.excel_logger)
         self.dashboard.on_leadership_change = self.watchdog.leadership_changed
 
@@ -1540,7 +1793,8 @@ class AppContext:
     def stop(self) -> None:
         self.watchdog.stop()
         self.serial.stop()
-        self.excel_logger.stop()
+        if self.excel_logger is not None:
+            self.excel_logger.stop()
 
 
 APP: AppContext | None = None
@@ -1723,6 +1977,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--http-port", type=int, default=8765)
     parser.add_argument("--baud", type=int, default=SERIAL_BAUD)
     parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Run built-in 4-node simulator without physical ESP32 hardware",
+    )
+    parser.add_argument(
         "--open",
         action="store_true",
         help="Automatically open the dashboard in your default web browser",
@@ -1735,7 +1994,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--excel-log",
         type=Path,
-        default=LIVE_EXCEL_PATH,
+        default=None,
         help="Live dashboard workbook path (default: project/Drone_Live_Data.xlsx)",
     )
     return parser.parse_args(argv)
@@ -1745,11 +2004,14 @@ def main(argv: list[str] | None = None) -> int:
     global APP
     args = parse_args(argv)
     log_lifecycle("main starting")
+    enable_excel = (not args.no_excel) and (not args.demo or args.excel_log is not None)
+    excel_path = args.excel_log or LIVE_EXCEL_PATH
     APP = AppContext(
         args.serial_port,
         args.baud,
-        args.excel_log,
-        enable_excel=not args.no_excel,
+        excel_path,
+        enable_excel=enable_excel,
+        demo_mode=args.demo,
     )
 
     server = ReusableThreadingHTTPServer((args.host, args.http_port), Handler)
@@ -1758,7 +2020,9 @@ def main(argv: list[str] | None = None) -> int:
     url = f"http://{args.host}:{args.http_port}/"
     log_lifecycle(f"server created {url}")
     safe_print(f"SwarmAuth web dashboard: {url}")
-    if serial is None:
+    if args.demo:
+        safe_print("Demo simulator mode active (--demo): 4 simulated ESP32 nodes connected.")
+    elif serial is None:
         safe_print("pyserial is missing. Install it with: python -m pip install pyserial")
     else:
         safe_print("Serial auto-connect is enabled. Use --port COMx if multiple boards are connected.")

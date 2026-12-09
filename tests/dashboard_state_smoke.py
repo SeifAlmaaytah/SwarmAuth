@@ -63,21 +63,24 @@ quad_control_source = (
 radio_source = (
     ROOT / "firmware" / "common" / "swarmauth_common.h"
 ).read_text(encoding="utf-8")
+config_source = (
+    ROOT / "firmware" / "common" / "swarmauth_config.h"
+).read_text(encoding="utf-8")
 assert "MALICIOUS_MPU_CAL_DURATION_MS = 3000" in malicious_source
 assert "QC_GYRO_CAL_DURATION_MS = 3000" in quad_control_source
 assert "SA_ESPNOW_CHANNEL = 6" in radio_source
 assert "bool saForceRadioChannel" in radio_source
+assert "volatile uint8_t diff = 0" in radio_source
 assert "saForceRadioChannel(&actualChannel)" in leader_source
 assert 'while (!saInitRadio("leader_drone"))' in leader_source
 assert "bool calibrateMaliciousMpu()" in malicious_source
 assert "packet.rollDeg10" in malicious_source
 assert "packet.pitchDeg10" in malicious_source
-assert "LEADER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02}" in ground_source
-assert "FOLLOWER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x03}" in ground_source
-assert "FOLLOWER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x03}" in leader_source
-assert "LEADER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02}" in follower_source
-assert "LEADER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02}" in malicious_source
-assert "FOLLOWER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x03}" in malicious_source
+assert "#define QC_ENABLE_MOTORS 0" in config_source
+assert "GROUND_MAC[6]    = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01}" in config_source
+assert "LEADER_MAC[6]    = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02}" in config_source
+assert "FOLLOWER_MAC[6]  = {0x02, 0x00, 0x00, 0x00, 0x00, 0x03}" in config_source
+assert "MALICIOUS_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x04}" in config_source
 
 state = dashboard.DashboardState(dashboard.EventHub())
 state.ground_session_active = True
@@ -361,5 +364,18 @@ finally:
     watchdog._stop.set()
     watchdog._thread.join(timeout=1.0)
     dashboard.HEARTBEAT_TIMEOUT_S = original_timeout
+
+demo_ctx = dashboard.AppContext(None, 115200, None, enable_excel=False, demo_mode=True)
+try:
+    assert demo_ctx.serial.snapshot()["port"] == "DEMO"
+    assert demo_ctx.serial.write_line("auth") is True
+    assert demo_ctx.serial.write_line("attack badtag") is True
+    assert demo_ctx.serial.write_line("replay") is True
+    time.sleep(0.25)
+    snap = demo_ctx.snapshot()
+    assert snap["dashboard"]["attackCount"] >= 2
+    assert snap["dashboard"]["telemetryCount"] >= 1
+finally:
+    demo_ctx.stop()
 
 print("dashboard state smoke test passed")

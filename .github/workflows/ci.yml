@@ -1,4 +1,4 @@
-name: Smoke Tests
+name: CI
 
 on:
   push:
@@ -28,3 +28,30 @@ jobs:
 
       - name: Run all smoke tests via run.py
         run: python run.py test
+
+  firmware-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and VL53L0X library
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install "Adafruit_VL53L0X"
+
+      - name: Compile all 5 ESP32-C3 sketches
+        run: |
+          for sketch in \
+            firmware/ground_bridge/ground_bridge.ino \
+            firmware/leader_drone/leader_drone.ino \
+            firmware/follower_drone/follower_drone.ino \
+            firmware/malicious_node/malicious_node.ino \
+            firmware/macfinder/macfinder.ino; do
+            echo "Compiling $sketch..."
+            arduino-cli compile --fqbn esp32:esp32:esp32c3 "$sketch"
+          done

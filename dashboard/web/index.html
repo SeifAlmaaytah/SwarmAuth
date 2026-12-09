@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SwarmAuth Control</title>
-  <link rel="stylesheet" href="/styles.css?v=17">
+  <link rel="stylesheet" href="/styles.css?v=18">
 </head>
 <body>
 <main class="shell">
@@ -203,6 +203,23 @@
         </div>
       </section>
 
+      <section class="panel chart-panel" aria-label="Live telemetry plot">
+        <div class="panel-head">
+          <div>
+            <h2>Live Flight Plot</h2>
+            <p id="chartSubtitle">10-second rolling attitude &amp; altitude waveform (Leader)</p>
+          </div>
+          <div class="chart-legend" aria-label="Chart legend">
+            <span class="legend-item"><i style="background:#38bdf8"></i>Roll (&deg;)</span>
+            <span class="legend-item"><i style="background:#34d399"></i>Pitch (&deg;)</span>
+            <span class="legend-item"><i style="background:#fbbf24"></i>Altitude (cm)</span>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <canvas id="telemetryChart" width="1280" height="190"></canvas>
+        </div>
+      </section>
+
       <section class="telemetry-grid" aria-label="Drone telemetry">
         <article class="telemetry-card" id="leaderCard">
           <h2 id="leaderCardTitle">Leader</h2>
@@ -263,6 +280,6 @@
 
 </main>
 
-<script src="/app.js?v=22" defer></script>
+<script src="/app.js?v=23" defer></script>
 </body>
 </html>

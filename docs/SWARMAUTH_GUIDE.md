@@ -3,7 +3,7 @@
 This single reference manual consolidates the full system architecture, user testbed hardware, electrical schematics, firmware internals, cryptographic protocol, dashboard operation, and oral-defense walkthrough for the **SwarmAuth ESP-NOW Micro-UAV Swarm**.
 
 > [!CAUTION]
-> **Bench & Flight Safety:** Remove all propellers before flashing firmware, opening serial diagnostics, testing authentication, verifying motor spin direction, or changing PID/mixer constants. Set `#define QC_ENABLE_MOTORS 0` in [`firmware/common/quad_control.h`](../firmware/common/quad_control.h) during bench-only crypto tests, and use `1` only after every motor direction and propeller orientation is verified.
+> **Bench & Flight Safety:** Remove all propellers before flashing firmware, opening serial diagnostics, testing authentication, verifying motor spin direction, or changing PID/mixer constants. [`firmware/common/swarmauth_config.h`](../firmware/common/swarmauth_config.h) defaults `#define QC_ENABLE_MOTORS 0` for safe bench-only crypto tests; set it to `1` only after verifying every motor direction and propeller orientation.
 
 ---
 
@@ -219,7 +219,8 @@ If the primary Leader loses power or radio link, the Follower transmits `SA_PKT_
 
 | File | Board | Core Responsibilities |
 | :--- | :--- | :--- |
-| [`firmware/common/swarmauth_common.h`](../firmware/common/swarmauth_common.h) | Shared (all 4) | Packet structs, HMAC-SHA256, KDF, Ch 6 ESP-NOW init, 32-slot RX queue |
+| [`firmware/common/swarmauth_config.h`](../firmware/common/swarmauth_config.h) | Shared (all 4) | Single-place board MAC allowlist, 256-bit PSKs, and `QC_ENABLE_MOTORS` safety toggle |
+| [`firmware/common/swarmauth_common.h`](../firmware/common/swarmauth_common.h) | Shared (all 4) | Packet structs, constant-time HMAC-SHA256, KDF, Ch 6 ESP-NOW init, 32-slot RX queue |
 | [`firmware/common/quad_control.h`](../firmware/common/quad_control.h) | Leader & Follower | MPU6050 calibration/filter, VL53L0X, PID, Quad-X mixer, LEDC PWM |
 | [`firmware/ground_bridge/ground_bridge.ino`](../firmware/ground_bridge/ground_bridge.ino) | Ground Bridge | USB JSON/text parser, `K_GL` auth, command scheduler, election, attack triggers |
 | [`firmware/leader_drone/leader_drone.ino`](../firmware/leader_drone/leader_drone.ino) | Primary Leader | Flight control, `K_GL` + `K_LF` relay, rejection reporting |
@@ -231,7 +232,7 @@ If the primary Leader loses power or radio link, the Follower transmits `SA_PKT_
 
 ## 9. Dashboard, Gamepad Controls, Visual Hold & Live Excel Logging
 
-- **Web Control Center (`run.py` / `dashboard/web_dashboard.py`):** Auto-scans USB COM ports, pushes live SSE updates (`snapshot`, `telemetry`, `links`, `protocol`, `event`, `commandState`) to `dashboard/web/`, and enforces a `500 ms` browser heartbeat (`1.5 s` server watchdog disarms on tab close).
+- **Web Control Center (`run.py` / `dashboard/web_dashboard.py`):** Auto-scans USB COM ports (or runs without hardware via `python run.py --demo`), pushes live SSE updates (`snapshot`, `telemetry`, `links`, `protocol`, `event`, `commandState`) to `dashboard/web/`, renders a 10-second rolling **Live Flight Plot** (Roll, Pitch, Altitude), and enforces a `500 ms` browser heartbeat (`1.5 s` server watchdog disarms on tab close).
 - **Gamepad Mapping (`18%` deadzone + dominant-axis filter):** Left Stick Y/X = throttle/yaw, Right Stick X/Y = roll/pitch, D-Pad Up/Down = altitude target, `A` = `auth`, `B` = `replay`, `X` = `attack badtag`, `Y` = `attack fakeauth`, `LB` = `attack burst`, `RB` = `attack stop`, `Start` = `arm`, `Back` = `toggle_arm`.
 - **Visual System Hold:** Uses browser `getUserMedia` to track bright green markers in registration order (`Leader` → `Follower`), computing smoothed X/Y roll/pitch corrections with `Reverse X` / `Reverse Y` axis toggles.
 - **Live Excel Logger (`dashboard/live_excel_logger.py`):** Writes `Drone_Live_Data.xlsx` (`Sensor & PWM Data`, `Authentication Log`, `Protocol Log`, `Summary`) once per second without adding ESP-NOW traffic (pass `--no-excel` to disable).
@@ -241,7 +242,7 @@ If the primary Leader loses power or radio link, the Follower transmits `SA_PKT_
 ## 10. Build, Flash, Run & Test Workflow
 
 1. **Arduino IDE Setup:** Install **ESP32 by Espressif** and **`Adafruit_VL53L0X`**. Select `ESP32C3 Dev Module` for C3 boards (`115200` baud).
-2. **Verify MACs & Flash:** Run `firmware/macfinder/macfinder.ino` if replacing boards, update MAC arrays if needed, then flash `ground_bridge`, `leader_drone`, `follower_drone`, and `malicious_node`.
+2. **Verify MACs & Flash:** Run `firmware/macfinder/macfinder.ino` if replacing boards, update MAC arrays in `firmware/common/swarmauth_config.h`, then flash `ground_bridge`, `leader_drone`, `follower_drone`, and `malicious_node`.
 3. **Install Python Dependencies & Check Environment:**
    ```bash
    python -m pip install -r requirements.txt

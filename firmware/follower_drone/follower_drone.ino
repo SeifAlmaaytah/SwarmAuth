@@ -1,32 +1,9 @@
-#define QC_ENABLE_MOTORS 1
 #include <Adafruit_VL53L0X.h>
 #include "../common/swarmauth_common.h"
 #include "../common/quad_control.h"
 
-// Board 2: follower drone (generic placeholder MACs — replace with your board STA MACs).
-// Normal commands arrive through the leader. During an authenticated election,
-// this board can open a separate backup session directly with the ground bridge.
-const uint8_t LEADER_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x02};
-const uint8_t GROUND_MAC[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
-
-// Same as leader_drone.ino. The malicious node intentionally does not know this.
-const uint8_t PAIR_PSK[SA_KEY_LEN] = {
-  0x91, 0x21, 0x4B, 0x7C, 0xA4, 0x7D, 0xB2, 0x0F,
-  0xEE, 0x10, 0xC3, 0x55, 0x64, 0xC9, 0x42, 0xD8,
-  0x2A, 0x9E, 0x03, 0x7B, 0x44, 0x18, 0xF1, 0x6C,
-  0x0B, 0xAD, 0x99, 0x70, 0x13, 0x5E, 0xC0, 0x31
-};
-
-// Unique follower<->ground election key. Do not copy this key into the
-// malicious sketch. Future eligible nodes should each receive a different key
-// and priority entry on the ground bridge.
-const uint8_t BACKUP_GROUND_PSK[SA_KEY_LEN] = {
-  0x5D, 0xC8, 0x27, 0x91, 0x14, 0xE3, 0x6A, 0xB0,
-  0x73, 0x2F, 0x99, 0x45, 0xC1, 0x08, 0xDE, 0x62,
-  0x3B, 0xA7, 0x50, 0x1C, 0xF4, 0x86, 0x2D, 0xB9,
-  0x0E, 0x71, 0xD5, 0x38, 0xAC, 0x43, 0x16, 0xEF
-};
-
+// Board 2: follower drone.
+// MAC addresses, PSKs, and QC_ENABLE_MOTORS are centralized in firmware/common/swarmauth_config.h.
 static const uint8_t ELECTION_PRIORITY = 1;
 
 SaRxQueue rxQueue;

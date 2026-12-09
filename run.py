@@ -36,6 +36,8 @@ def run_web(args: argparse.Namespace) -> int:
     ]
     if args.port:
         forward.extend(["--port", args.port])
+    if args.demo:
+        forward.append("--demo")
     if not args.no_browser:
         forward.append("--open")
     if args.no_excel:
@@ -119,6 +121,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     web_p = sub.add_parser("web", help="Launch localhost web dashboard (default)")
     web_p.add_argument("--port", default=None, help="Ground bridge serial port (e.g., COM7)")
+    web_p.add_argument("--demo", action="store_true", help="Run built-in 4-node simulator without hardware")
     web_p.add_argument("--host", default="127.0.0.1", help="HTTP bind host (default: 127.0.0.1)")
     web_p.add_argument("--http-port", type=int, default=8765, help="HTTP port (default: 8765)")
     web_p.add_argument("--baud", type=int, default=115200, help="Serial baud rate (default: 115200)")

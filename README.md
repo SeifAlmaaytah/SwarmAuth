@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Protocol-ESP--NOW%20Zero--Trust-10b981?style=for-the-badge" alt="ESP-NOW Zero-Trust"/>
   <img src="https://img.shields.io/badge/Flight%20Loop-250%20Hz%20Deterministic-6366f1?style=for-the-badge" alt="250 Hz Flight Loop"/>
   <img src="https://img.shields.io/badge/Crypto%20Verify-%3C15%20%C2%B5s%20HMAC--SHA256-a855f7?style=for-the-badge" alt="Hardware HMAC"/>
+  <a href="https://github.com/SeifAlmaaytah/SwarmAuth/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SeifAlmaaytah/SwarmAuth/ci.yml?style=for-the-badge&label=CI%20Build%20%26%20Tests" alt="CI Status"/></a>
   <img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="MIT License"/>
 </p>
 
@@ -48,8 +49,8 @@ Launchable in one command (`python run.py`), the localhost control center (`dash
   <img src="docs/assets/dashboard_preview_v2.png" alt="SwarmAuth Control Dashboard Preview" width="100%"/>
 </div>
 
-- **Automatic Ground Bridge Discovery:** Scans USB serial ports and probes for the Ground Bridge automatically (`http://127.0.0.1:8765/`).
-- **Live Cryptographic Telemetry:** Displays real-time `K_GL` (Ground-to-Leader) and `K_LF` (Leader-to-Follower) session state, RTT latency, session IDs, and blocked attack counters.
+- **Hardware-Free Interactive Simulator (`--demo`):** Run `python run.py --demo` to simulate all 4 ESP32 nodes, live `K_GL`/`K_LF` handshakes, `10 Hz` telemetry, and attack blocking in your browser without hardware.
+- **Live Flight Plot &amp; Telemetry:** Real-time 10-second rolling waveform for Roll, Pitch, and ToF Altitude alongside motor PWM bars and per-link RTT latency.
 - **One-Click Live Attack Suite:** Trigger `B Replay`, `X Bad HMAC`, `Y Fake Auth`, and `LB Burst` directly on the Malicious node while observing real-time rejection codes.
 - **Multi-Modal Flight Control:** Supports browser sliders, keyboard shortcuts, **Gamepad** XInput controllers, optional **Visual System Hold**, and **VL53L0X ToF Altitude Hold**.
 - **Audit Logging:** Records timestamped `Sensor & PWM Data`, `Authentication Log`, and `Protocol Log` sheets into `Drone_Live_Data.xlsx` without adding ESP-NOW airtime.
@@ -92,9 +93,9 @@ Launchable in one command (`python run.py`), the localhost control center (`dash
 
 > [!CAUTION]
 > **Bench &amp; Power Safety**
-> - **Remove all propellers** before flashing, testing authentication, verifying motor spin direction, or tuning PID constants (`#define QC_ENABLE_MOTORS 0` in `firmware/common/quad_control.h` for bench-only crypto tests).
+> - **Motors Disabled by Default:** `firmware/common/swarmauth_config.h` ships with `#define QC_ENABLE_MOTORS 0` for safe props-off cryptographic testing. Remove all propellers before setting it to `1` or testing motor spin direction.
 > - **3.3 V Regulation:** Never feed an unregulated `4.2 V` 1S LiPo directly into an ESP32-C3 `3V3` pin; keep all logic, sensor, battery, and MOSFET grounds common.
-> - **Replace Demo Keys:** The pre-shared keys and board MAC addresses in `firmware/` are demonstration values — replace them before any non-lab deployment.
+> - **Single-File Board Config:** All MAC addresses and demo PSKs live in [`firmware/common/swarmauth_config.h`](firmware/common/swarmauth_config.h) — replace the generic `02:00:00:00:00:0x` MACs and demo keys before physical deployment.
 
 ---
 
@@ -131,27 +132,27 @@ Each trust boundary uses an isolated 256-bit PSK (`GROUND_PSK`, `PAIR_PSK`, `BAC
 
 ## 🚀 Quick Start
 
-### 1. Flash the 4 ESP32 Boards (Arduino IDE)
+### 1. Try the Dashboard Without Hardware (`--demo`)
+```bash
+python -m pip install -r requirements.txt
+python run.py --demo      # Launches 4-node hardware simulator & opens http://127.0.0.1:8765/
+```
+
+### 2. Flash the 4 ESP32 Boards (Arduino IDE)
 1. Install **ESP32 by Espressif** and **`Adafruit_VL53L0X`** (`MPU-6050` uses raw I2C).
-2. *(Optional)* Run [`firmware/macfinder/macfinder.ino`](firmware/macfinder/macfinder.ino) to read each board's STA MAC and update MAC constants if your boards differ.
+2. *(Optional)* Run [`firmware/macfinder/macfinder.ino`](firmware/macfinder/macfinder.ino) to read each board's STA MAC, then update [`firmware/common/swarmauth_config.h`](firmware/common/swarmauth_config.h) in one place.
 3. Flash at `115200` baud (`ESP32C3 Dev Module` for C3 boards):
    - [`firmware/ground_bridge/ground_bridge.ino`](firmware/ground_bridge/ground_bridge.ino) — USB Ground Bridge
    - [`firmware/leader_drone/leader_drone.ino`](firmware/leader_drone/leader_drone.ino) — Primary Leader UAV
    - [`firmware/follower_drone/follower_drone.ino`](firmware/follower_drone/follower_drone.ino) — Follower UAV
    - [`firmware/malicious_node/malicious_node.ino`](firmware/malicious_node/malicious_node.ino) — Non-flying Attacker Node
 
-### 2. Install Dependencies, Check Environment &amp; Launch
+### 3. Launch Live Dashboard &amp; Automated Tests
 ```bash
-python -m pip install -r requirements.txt
 python run.py check       # Verify Python, Node.js, packages, and detected COM ports
-python run.py             # Start web dashboard & open http://127.0.0.1:8765/
-python run.py --port COM7 # Optional: pin a specific COM port (add --no-excel to skip .xlsx)
-python run.py terminal --port COM7
-```
-
-### 3. Run Automated Smoke Tests (No Hardware Required)
-```bash
-python run.py test
+python run.py             # Auto-connect Ground Bridge & open http://127.0.0.1:8765/
+python run.py --port COM7 --no-excel
+python run.py test        # Run all Python & Node.js smoke tests
 ```
 
 <details>
@@ -187,7 +188,7 @@ python run.py test
 .
 ├── run.py                       # Unified CLI launcher (web, terminal, test, check)
 ├── firmware/
-│   ├── common/                  # Shared swarmauth_common.h (protocol/HMAC) & quad_control.h (PID/mixer)
+│   ├── common/                  # swarmauth_config.h (MACs/PSKs), swarmauth_common.h, quad_control.h
 │   ├── ground_bridge/           # USB-to-ESP-NOW coordinator sketch
 │   ├── leader_drone/            # Primary Leader UAV & Follower authenticator
 │   ├── follower_drone/          # Authenticated Follower & election backup leader
@@ -210,8 +211,6 @@ python run.py test
 | :--- | :--- |
 | [`docs/SWARMAUTH_GUIDE.md`](docs/SWARMAUTH_GUIDE.md) | Complete consolidated engineering, wiring, firmware, protocol, dashboard &amp; oral-defense manual |
 | [`SwarmAuth_Hardware_Summary.pdf`](docs/pdf/SwarmAuth_Hardware_Summary.pdf) | 2-page Aerospace Brief, 4-tier hardware stack, zero-trust handshake &amp; oscilloscope proof |
-| [`SwarmAuth_Complete_System_Documentation.pdf`](docs/pdf/SwarmAuth_Complete_System_Documentation.pdf) | Full printed system documentation |
-| [`SwarmAuth_Visual_Guide.pdf`](docs/pdf/SwarmAuth_Visual_Guide.pdf) | Visual hardware &amp; protocol walkthrough |
 
 ---
 

@@ -588,9 +588,46 @@ input[type="range"] {
 }
 
 .camera-panel,
+.chart-panel,
 .log-panel,
 .telemetry-grid {
   grid-column: 1 / -1;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.legend-item i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  border-radius: 999px;
+}
+
+.chart-stage {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #070b12;
+  overflow: hidden;
+}
+
+#telemetryChart {
+  display: block;
+  width: 100%;
+  height: 176px;
 }
 
 .camera-actions {
