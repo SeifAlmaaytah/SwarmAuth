@@ -139,7 +139,7 @@ python run.py --demo      # Launches 4-node hardware simulator & opens http://12
 ```
 
 ### 2. Flash the 4 ESP32 Boards (Arduino IDE)
-1. Install **ESP32 by Espressif** and **`Adafruit_VL53L0X`** (`MPU-6050` uses raw I2C).
+1. Install **ESP32 by Espressif** (`3.3.x`, tested on `3.3.11`) and **`Adafruit_VL53L0X`** (`MPU-6050` uses raw I2C).
 2. *(Optional)* Run [`firmware/macfinder/macfinder.ino`](firmware/macfinder/macfinder.ino) to read each board's STA MAC, then update [`firmware/common/swarmauth_config.h`](firmware/common/swarmauth_config.h) in one place.
 3. Flash at `115200` baud (`ESP32C3 Dev Module` for C3 boards):
    - [`firmware/ground_bridge/ground_bridge.ino`](firmware/ground_bridge/ground_bridge.ino) — USB Ground Bridge

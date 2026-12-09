@@ -241,7 +241,7 @@ If the primary Leader loses power or radio link, the Follower transmits `SA_PKT_
 
 ## 10. Build, Flash, Run & Test Workflow
 
-1. **Arduino IDE Setup:** Install **ESP32 by Espressif** and **`Adafruit_VL53L0X`**. Select `ESP32C3 Dev Module` for C3 boards (`115200` baud).
+1. **Arduino IDE Setup:** Install **ESP32 by Espressif** (`3.3.x`, tested on `3.3.11`) and **`Adafruit_VL53L0X`**. Select `ESP32C3 Dev Module` for C3 boards (`115200` baud).
 2. **Verify MACs & Flash:** Run `firmware/macfinder/macfinder.ino` if replacing boards, update MAC arrays in `firmware/common/swarmauth_config.h`, then flash `ground_bridge`, `leader_drone`, `follower_drone`, and `malicious_node`.
 3. **Install Python Dependencies & Check Environment:**
    ```bash

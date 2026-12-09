@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -22,7 +22,7 @@ jobs:
         run: python -m pip install --upgrade pip openpyxl
 
       - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v2
@@ -41,17 +41,17 @@ jobs:
       - name: Install ESP32 core and VL53L0X library
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.3.11 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli lib install "Adafruit_VL53L0X"
 
       - name: Compile all 5 ESP32-C3 sketches
         run: |
           for sketch in \
-            firmware/ground_bridge/ground_bridge.ino \
-            firmware/leader_drone/leader_drone.ino \
-            firmware/follower_drone/follower_drone.ino \
-            firmware/malicious_node/malicious_node.ino \
-            firmware/macfinder/macfinder.ino; do
+            firmware/ground_bridge \
+            firmware/leader_drone \
+            firmware/follower_drone \
+            firmware/malicious_node \
+            firmware/macfinder; do
             echo "Compiling $sketch..."
             arduino-cli compile --fqbn esp32:esp32:esp32c3 "$sketch"
           done
